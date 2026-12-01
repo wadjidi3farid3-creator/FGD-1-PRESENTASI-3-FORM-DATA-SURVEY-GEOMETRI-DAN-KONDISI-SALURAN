@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07131f">
+<meta name="description" content="Prototipe presentasi Form Survei Saluran: Lembar 1 penentuan sisi saluran, Lembar 2 alur S0-S2 per sisi.">
+<title>Form Survei Saluran — Presentasi · Penentuan Sisi & Alur S0–S2</title>
+<style>
+:root{
+  --bg:#07131f;--bg2:#0b1e30;--panel:rgba(255,255,255,.06);--panel-solid:#12253a;
+  --tx:#eaf2f8;--mu:#9fb4c8;--bd:rgba(255,255,255,.12);
+  --ac:#34d399;--ac2:#22d3ee;--rd:#f87171;--wn:#fbbf24;
+  --grad:linear-gradient(135deg,#0ea5e9 0%,#10b981 50%,#22d3ee 100%);
+  --shadow:0 24px 60px rgba(0,0,0,.45);
+  --radius:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;color:var(--tx);font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:
+    radial-gradient(1200px 700px at 10% -10%,rgba(34,211,238,.16),transparent 60%),
+    radial-gradient(1000px 700px at 110% 110%,rgba(16,185,129,.18),transparent 60%),
+    radial-gradient(800px 500px at 50% 50%,rgba(14,165,233,.06),transparent 70%),
+    linear-gradient(160deg,#07131f 0%,#0a1a2a 60%,#061019 100%);
+  min-height:100dvh;overflow-x:hidden;
+}
+/* Grain overlay */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.035;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+/* Progress bar atas */
+.top-progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:60;background:rgba(255,255,255,.06)}
+.top-progress .fill{height:100%;width:0;background:var(--grad);transition:width .5s cubic-bezier(.4,0,.2,1);box-shadow:0 0 20px rgba(34,211,238,.7)}
+
+/* Container slide */
+.stage{
+  position:relative;z-index:1;
+  min-height:100dvh;
+  display:flex;align-items:center;justify-content:center;
+  padding:64px 20px 120px;
+}
+.slide{
+  width:100%;max-width:960px;
+  display:none;
+  animation:slideIn .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.slide.active{display:block}
+@keyframes slideIn{
+  from{opacity:0;transform:translateY(24px) scale(.985)}
+  to{opacity:1;transform:none}
+}
+/* Panel kaca */
+.glass{
+  background:var(--panel);
+  border:1px solid var(--bd);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  padding:32px;
+}
+@media(min-width:768px){.glass{padding:44px}}
+
+/* ===== COVER ===== */
+.cover{min-height:calc(100dvh - 184px);display:flex;flex-direction:column;justify-content:center;gap:36px;text-align:center}
+.cover .eyebrow{
+  display:inline-flex;align-self:center;align-items:center;gap:8px;
+  font-size:12px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--ac2);padding:8px 18px;border-radius:999px;
+  border:1px solid rgba(34,211,238,.35);background:rgba(34,211,238,.06);
+}
+.cover .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 14px var(--ac)}
+.cover h1{
+  font-size:clamp(30px,7vw,64px);line-height:1.05;letter-spacing:-.02em;margin:0;
+  font-weight:900;
+  background:linear-gradient(180deg,#ffffff 0%,#b6e8ff 60%,#34d399 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.cover .lead{
+  font-size:clamp(16px,2.2vw,22px);line-height:1.7;color:var(--mu);margin:0 auto;max-width:640px;
+}
+.cover .lead b{color:var(--tx);font-weight:800}
+.cover .cover-arrow{
+  display:inline-flex;align-self:center;align-items:center;gap:14px;
+  margin-top:8px;padding:18px 34px;border-radius:999px;
+  border:0;cursor:pointer;color:#06251b;font:inherit;font-weight:800;letter-spacing:.06em;
+  background:linear-gradient(135deg,#22d3ee,#34d399);
+  box-shadow:0 14px 40px rgba(34,211,238,.42),0 0 0 1px rgba(255,255,255,.2) inset;
+  transition:transform .25s,box-shadow .25s;
+}
+.cover .cover-arrow:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 20px 50px rgba(34,211,238,.55)}
+.cover .cover-arrow .icon{font-size:22px;animation:bounceY 1.6s ease-in-out infinite}
+@keyframes bounceY{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.cover .foot{font-size:12px;color:var(--mu);letter-spacing:.18em;text-transform:uppercase}
+
+/* ===== HOME (pemilihan sisi) ===== */
+.home .head{text-align:center;margin-bottom:36px}
+.home .head .kicker{font-size:12px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--ac2);margin-bottom:12px}
+.home .head h2{font-size:clamp(22px,3.4vw,36px);font-weight:900;margin:0 0 14px;letter-spacing:-.01em}
+.home .head .sub{color:var(--mu);max-width:620px;margin:0 auto;font-size:15px;line-height:1.7}
+.side-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:640px){.side-grid{grid-template-columns:repeat(3,1fr)}}
+.side-card{
+  position:relative;overflow:hidden;
+  background:var(--panel);border:1px solid var(--bd);border-radius:var(--radius);
+  padding:26px 22px;text-align:left;cursor:pointer;color:var(--tx);font:inherit;
+  display:flex;flex-direction:column;gap:14px;
+  transition:transform .3s,border-color .3s,box-shadow .3s,background .3s;
+}
+.side-card::after{
+  content:"";position:absolute;inset:0;opacity:0;pointer-events:none;
+  background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(16,185,129,.10));
+  transition:opacity .3s;
+}
+.side-card:hover{transform:translateY(-6px);border-color:rgba(34,211,238,.55);box-shadow:0 24px 50px rgba(34,211,238,.18)}
+.side-card:hover::after{opacity:1}
+.side-card > *{position:relative;z-index:1}
+.side-card .num{
+  font-size:44px;font-weight:900;line-height:1;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.side-card .name{font-size:16px;font-weight:800;letter-spacing:.02em;line-height:1.35;margin:0}
+.side-card .badge{
+  align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.06em;
+  padding:6px 12px;border-radius:999px;
+  border:1px solid var(--bd);color:var(--mu);background:rgba(255,255,255,.04);
+}
+.side-card.done{border-color:rgba(52,211,153,.55)}
+.side-card.done .badge{color:#06251b;border-color:transparent;background:linear-gradient(135deg,#34d399,#22d3ee)}
+
+/* ===== SLIDE HEADER ===== */
+.slide-top{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin-bottom:22px;flex-wrap:wrap;
+}
+.slide-top .crumbs{font-size:12px;color:var(--mu);letter-spacing:.14em;text-transform:uppercase}
+.slide-top .crumbs b{color:var(--ac2);font-weight:800}
+.slide-top .stage-chip{
+  font-size:11px;font-weight:900;letter-spacing:.14em;
+  padding:7px 14px;border-radius:999px;border:1px solid rgba(34,211,238,.4);
+  background:rgba(34,211,238,.08);color:var(--ac2);
+}
+/* ===== FORM ELEMENTS ===== */
+.card{background:transparent;border:0;box-shadow:none;padding:0;margin-bottom:12px}
+.card h2{
+  font-size:12px;margin:0 0 14px;color:var(--mu);
+  text-transform:uppercase;letter-spacing:.18em;font-weight:800;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.q{font-weight:700;margin:22px 0 10px;font-size:15px;color:var(--tx)}
+.q:first-of-type{margin-top:0}
+.ch{display:flex;flex-wrap:wrap;gap:10px}
+.chip{
+  padding:12px 20px;border:1.5px solid var(--bd);background:rgba(255,255,255,.04);
+  color:var(--tx);border-radius:999px;cursor:pointer;font-size:14px;font:inherit;font-weight:600;
+  transition:all .2s cubic-bezier(.4,0,.2,1);
+}
+.chip:hover{border-color:rgba(34,211,238,.6);color:#bdf3ff;transform:translateY(-2px);box-shadow:0 8px 20px rgba(34,211,238,.16)}
+.chip.on{
+  border:1.5px solid transparent;color:#06251b;font-weight:800;
+  background:linear-gradient(135deg,#22d3ee,#34d399);
+  box-shadow:0 8px 22px rgba(34,211,238,.35);
+}
+.chip.on::before{content:"✓ ";font-weight:900}
+.in{display:flex;gap:10px;flex-wrap:wrap}
+.in label{flex:1;min-width:120px;font-size:12px;color:var(--mu);font-weight:600;letter-spacing:.03em}
+input[type=number],input[type=text]{
+  width:100%;padding:13px 16px;border:1.5px solid var(--bd);border-radius:12px;
+  background:rgba(255,255,255,.04);color:var(--tx);font-size:15px;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+input::placeholder{color:rgba(159,180,200,.6)}
+input[type=number]:focus,input[type=text]:focus{
+  outline:0;border-color:rgba(34,211,238,.7);background:rgba(34,211,238,.06);
+  box-shadow:0 0 0 4px rgba(34,211,238,.14);
+}
+input.manual-filled{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.08)}
+input.manual-range-warning{border-color:rgba(251,191,36,.7);background:rgba(251,191,36,.08);color:#fcd34d}
+.nt{
+  background:linear-gradient(135deg,rgba(251,191,36,.14),rgba(251,191,36,.06));
+  color:#fcd34d;border:1px solid rgba(251,191,36,.28);
+  border-radius:14px;padding:14px 16px;font-weight:600;margin:12px 0;font-size:13.5px;line-height:1.55;
+}
+.nt b{color:#fde68a}
+.wr{color:#fca5a5;font-size:12.5px;margin-top:8px;padding:10px 14px;border-radius:10px;background:rgba(248,113,113,.08);border-left:3px solid var(--rd)}
+.s{color:var(--mu);font-size:12.5px;line-height:1.6}
+.ok{color:var(--ac);font-weight:800}
+.section-status{font-size:11px;font-weight:900;white-space:nowrap;letter-spacing:.06em;padding:4px 10px;border-radius:999px;border:1px solid}
+.section-status.valid{color:var(--ac);border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
+.section-status.pending{color:var(--wn);border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.06)}
+
+/* ===== NAVIGASI BAWAH ===== */
+.nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  padding:18px 20px calc(20px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,transparent,rgba(7,19,31,.85) 35%,#07131f 100%);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.nav-btn{
+  display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:14px;
+  border:1px solid var(--bd);background:rgba(255,255,255,.04);color:var(--tx);
+  font:inherit;font-weight:700;font-size:13px;letter-spacing:.04em;cursor:pointer;
+  transition:all .2s;
+}
+.nav-btn:hover:not(:disabled){border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.08);transform:translateY(-2px)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed}
+.nav-btn.primary{
+  border:0;color:#06251b;background:linear-gradient(135deg,#22d3ee,#34d399);
+  box-shadow:0 10px 26px rgba(34,211,238,.35);
+}
+.nav-btn.primary:hover{box-shadow:0 14px 34px rgba(34,211,238,.5)}
+.nav-dots{display:flex;gap:10px;align-items:center}
+.nav-dots .d{
+  width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.18);
+  cursor:pointer;transition:all .25s;border:0;padding:0;
+}
+.nav-dots .d.on{width:34px;border-radius:999px;background:var(--grad);box-shadow:0 0 14px rgba(34,211,238,.6)}
+@media(max-width:520px){
+  .nav-btn{padding:12px 16px;font-size:12px}
+  .nav-btn .t{display:none}
+  .stage{padding:52px 14px 130px}
+}
+
+/* Tombol kembali di atas */
+.top-back{
+  position:fixed;top:16px;left:16px;z-index:55;
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 16px;border-radius:12px;
+  border:1px solid var(--bd);background:rgba(7,19,31,.6);color:var(--mu);
+  font:inherit;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  cursor:pointer;backdrop-filter:blur(10px);transition:all .2s;
+}
+.top-back:hover{color:var(--tx);border-color:rgba(34,211,238,.5)}
+.top-back[hidden]{display:none}
+
+/* Hide raw h2 untuk s0/s1/s2 (permintaan sebelumnya) */
+.card h2.hide-title{display:none}
+</style></head>
+<body>
+<div class="top-progress"><div class="fill" id="progressFill"></div></div>
+<button class="top-back" id="topBack" onclick="backHome()" hidden>← <span>Pemilihan Sisi</span></button>
+<div class="stage" id="stage"></div>
+<div class="nav" id="nav">
+  <button class="nav-btn" id="prevBtn" onclick="prevSlide()"><span>←</span><span class="t">SEBELUMNYA</span></button>
+  <div class="nav-dots" id="dots"></div>
+  <button class="nav-btn primary" id="nextBtn" onclick="nextSlide()"><span class="t">BERIKUTNYA</span><span>→</span></button>
+</div>
+<noscript><div style="margin:16px;padding:16px;border:2px solid #b42318;border-radius:10px;font:16px system-ui;color:#fff">Prototipe ini memerlukan JavaScript. Aktifkan JavaScript di browser, lalu muat ulang halaman.</div></noscript>
+<script>
+/* ===== Data & logika (dipertahankan dari versi sebelumnya) ===== */
+const O={a1:[['terbuka','Terbuka'],['tertutup','Tertutup'],['uditch','U-ditch'],['tanah_alamiah','Tanah/Alamiah'],['lainnya','Lainnya']],
+a2:{terbuka:[['trapesium','Trapesium'],['segiempat','Segiempat'],['segitiga','Segitiga'],['setengah_lingkaran','Setengah lingkaran'],['lainnya','Lainnya']],tertutup:[['trapesium','Trapesium'],['segiempat','Segiempat'],['segitiga','Segitiga'],['setengah_lingkaran','Setengah lingkaran'],['lingkaran','Lingkaran'],['lainnya','Lainnya']],uditch:[['uditch','U-ditch (segi empat)']]},
+a4:[['pasangan_batu','Pasangan batu'],['pasangan_bata','Pasangan bata'],['beton','Beton'],['beton_bertulang','Beton bertulang']],
+k1:[['baik_berfungsi','Baik-berfungsi'],['baik_tidak_berfungsi','Baik-tidak berfungsi'],['ringan','Rusak ringan'],['sedang','Rusak sedang'],['berat','Rusak berat']],
+k2:[['mengalir','Ada air mengalir'],['tidak_mengalir','Ada air tidak mengalir'],['tidak_ada','Tidak ada air']],
+k5:[['tipis','Endapan lumpur/sampah = tipis/sedikit'],['sedang','Endapan lumpur/sampah = sedang'],['tebal','Endapan lumpur/sampah = tebal/banyak']]};
+O.k1b=[['baik','Baik'],['ringan','Rusak ringan'],['sedang','Rusak sedang'],['berat','Rusak berat']];
+O.tt=[['plat_beton','Plat beton'],['grating','Grating'],['plat_besi_baja','Plat besi/baja'],['lainnya','Lainnya']];
+const init=()=>({ada:null,a1:null,a2:null,b:'',b1:'',b2:'',h:'',d:'',r:'',a4:null,a1Other:'',a2Other:'',a4Other:'',wallThickness:'',wallRebarIdent:null,wallRebarDia:'',udObs:null,udCover:null,udClosedObs:null,udType:null,udLipThickness:'',udCoverThickness:'',udChannelRebarObs:null,udChannelRebarDia:'',udCoverRebarObs:null,udCoverRebarDia:'',ident:null,tt:null,tt_desc:'',coverMat:null,plateThickness:'',rebarIdent:null,rebarDia:'',k1:null,k1b:null,k2:null,k5:null,pbKnow:null,pbDesc:''});
+const S={kiri:init(),kanan:init(),luar:init()};
+const SIDE_META=[['kiri','SALURAN SISI KIRI JALAN'],['kanan','SALURAN SISI KANAN JALAN'],['luar','SALURAN DI LUAR SISI KIRI/KANAN JALAN']];
+let cur='kiri',page='cover';
+const hasCover=s=>(s.a1==='tertutup'&&s.ident===true&&s.a2!=='lingkaran')||(s.a1==='uditch'&&s.udCover==='tertutup');
+const noK1=s=>s.a1==='tanah_alamiah';
+const geoOK=s=>s.a1==='uditch'
+? (s.udObs===true && s.udCover && (s.udCover!=='tertutup'||s.udClosedObs===true) && s.udType && +s.b>0 && +s.h>0 && +s.udLipThickness>0 && (s.udChannelRebarObs!==null && (s.udChannelRebarObs!==true || +s.udChannelRebarDia>0)) && (s.udCover!=='tertutup'||(+s.udCoverThickness>0 && s.udCoverRebarObs!==null && (s.udCoverRebarObs!==true || +s.udCoverRebarDia>0))))
+: s.a1==='tanah_alamiah' ? true : s.a1==='lainnya' ? !!s.a1Other.trim() : ((s.a1==='terbuka'||s.a1==='tertutup')&&s.a2==='lainnya') ? !!s.a2Other.trim() : s.a1&&s.a2&&s.a4&&(s.a4!=='lainnya'||!!s.a4Other.trim())&&(!['pasangan_batu','pasangan_bata','beton','beton_bertulang'].includes(s.a4)||(+s.wallThickness>0&&(s.a4!=='beton_bertulang'||(s.wallRebarIdent!==null&&(s.wallRebarIdent!==true||+s.wallRebarDia>0)))))&&(s.a1!=='tertutup'||s.a2==='lingkaran'||(s.ident===true&&s.tt&&(s.tt!=='lainnya'||s.tt_desc.trim())&&(!['plat_beton'].includes(s.tt)||(s.coverMat&&+s.plateThickness>0&&(s.coverMat!=='beton_bertulang'||s.rebarIdent!==null&&(s.rebarIdent!==true||+s.rebarDia>0))))))&&(s.a2==='lingkaran'?+s.d>0:s.a2==='setengah_lingkaran'?(+s.b>0):s.a2==='trapesium'?(+s.b1>0&&+s.b2>0&&+s.h>0&&+s.b2>+s.b1):(+s.b>0&&+s.h>0));
+const condOK=s=>{if(noK1(s))return !!(s.k2&&s.k5);if(!s.k1)return false;if(hasCover(s)&&!s.k1b)return false;if(s.k1==='baik_berfungsi'&&(!hasCover(s)||s.k1b==='baik'))return true;return !!(s.k2&&s.k5)};
+const absMode=s=>s.ada===false||s.ada==='perbaikan'||(s.ada===true&&s.a1==='tertutup'&&s.ident===false)||(s.ada===true&&s.a1==='uditch'&&(s.udObs===false||(s.udCover==='tertutup'&&s.udClosedObs===false)));
+const done=s=>s.ada===null?false:s.ada===false?true:s.ada==='perbaikan'?(s.pbKnow!==null&&(s.pbKnow===false||!!s.pbDesc.trim())):absMode(s)?true:!!(geoOK(s)&&condOK(s));
+const esc=x=>String(x||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const manualClass=(v,numeric=false)=>{const x=String(v??'').trim();if(!x)return 'manual-empty';if(numeric&&(!Number.isFinite(+x)||+x<=0))return 'manual-invalid';if(numeric&&(+x<100||+x>5000))return 'manual-range-warning';return 'manual-filled'};
+function refreshManualStyles(){document.querySelectorAll('input[type=text],input[type=number]').forEach(el=>{el.classList.remove('manual-filled','manual-empty','manual-invalid','manual-range-warning');const numeric=el.type==='number';const x=String(el.value??'').trim();if(!x)el.classList.add('manual-empty');else if(numeric&&(!Number.isFinite(+x)||+x<=0))el.classList.add('manual-invalid');else if(numeric&&el.classList.contains('dimension-field')&&(+x<100||+x>5000))el.classList.add('manual-range-warning');else el.classList.add('manual-filled')})}
+function otherBox(key,label,ph){return `${label?`<div class="q">${label}</div>`:''}<div class="in" style="align-items:flex-end;margin-top:8px"><label style="flex:1 1 100%"><input type="text" value="${esc(S[cur][key])}" placeholder="${ph}" oninput="S['${cur}']['${key}']=this.value;this.classList.toggle('manual-filled',!!this.value.trim());this.classList.toggle('manual-empty',!this.value.trim())" onchange="lazyR()"></label></div>`}
+function chips(f,list){const s=S[cur];return'<div class="ch">'+list.map(([v,l])=>`<button class="chip${s[f]===v?' on':''}" onclick="pick('${f}','${v}')">${l}</button>`).join('')+'</div>'}
+function pick(f,v){const s=S[cur];
+if(f==='ada'){const nv=v==='true'?true:v==='false'?false:'perbaikan';if(s.ada===nv)return R();const populated=Object.keys(s).some(k=>k!=='ada'&&s[k]!==null&&s[k]!=='');if(populated&&!confirm('Mengubah pilihan S0 akan menghapus isian pada sisi ini. Lanjutkan hanya jika memang ingin mengulang sisi ini.'))return R();S[cur]=init();S[cur].ada=nv;return R()}
+if(f==='pbKnow'){s.pbKnow=v==='true';if(s.pbKnow===false)s.pbDesc='';return R()}
+if(f==='ident'){const nv=v==='true';if(s.ident!==nv){clearConditions(s);s.a2=null;s.a2Other='';s.a4=null;s.a4Other='';s.b=s.b1=s.b2=s.h=s.d=s.r='';s.wallThickness='';s.wallRebarIdent=null;s.wallRebarDia='';s.tt=null;s.tt_desc='';s.coverMat=null;s.plateThickness='';s.rebarIdent=null;s.rebarDia='';s.k1b=null}s.ident=nv;return R()}
+if(f==='udObs'){clearConditions(s);s.udObs=v==='true';s.udCover=null;s.udClosedObs=null;s.udType=null;s.b=s.h='';s.udLipThickness='';s.udCoverThickness='';s.udChannelRebarObs=null;s.udChannelRebarDia='';s.udCoverRebarObs=null;s.udCoverRebarDia='';return R()}
+if(f==='udCover'){clearConditions(s);s.udCover=v;s.udClosedObs=null;s.udType=null;s.b=s.h='';s.udLipThickness='';s.udCoverThickness='';s.udChannelRebarObs=null;s.udChannelRebarDia='';s.udCoverRebarObs=null;s.udCoverRebarDia='';s.k1b=null;return R()}
+if(f==='udClosedObs'){clearConditions(s);s.udClosedObs=v==='true';s.udType=null;s.b=s.h='';s.udLipThickness='';s.udCoverThickness='';s.udChannelRebarObs=null;s.udChannelRebarDia='';s.udCoverRebarObs=null;s.udCoverRebarDia='';return R()}
+if(f==='udType'){clearConditions(s);s.udType=v;s.b=s.h='';s.udLipThickness='';s.udCoverThickness='';s.udChannelRebarObs=null;s.udChannelRebarDia='';s.udCoverRebarObs=null;s.udCoverRebarDia='';return R()}
+if(f==='udChannelRebarObs'){s.udChannelRebarObs=v==='true';if(s.udChannelRebarObs!==true)s.udChannelRebarDia='';return R()}
+if(f==='udCoverRebarObs'){s.udCoverRebarObs=v==='true';if(s.udCoverRebarObs!==true)s.udCoverRebarDia='';return R()}
+if(f==='rebarIdent'){s.rebarIdent=v==='true';if(s.rebarIdent!==true)s.rebarDia='';return R()}
+s[f]=v;
+if(f==='a1'){clearConditions(s);s.a2=v==='uditch'?'uditch':null;if(v!=='lainnya')s.a1Other='';s.a2Other='';s.a4Other='';s.b=s.b1=s.b2=s.h=s.d=s.r='';s.a4=null;s.wallThickness='';s.wallRebarIdent=null;s.wallRebarDia='';s.ident=null;s.tt=null;s.tt_desc='';s.coverMat=null;s.plateThickness='';s.rebarIdent=null;s.rebarDia='';s.k1b=null}
+if(f==='tt'){s.coverMat=null;s.plateThickness='';s.rebarIdent=null;s.rebarDia=''}
+if(f==='coverMat'){s.rebarIdent=null;s.rebarDia=''}
+if(f==='a2'){clearConditions(s);if(v==='lingkaran'){s.tt=null;s.tt_desc='';s.coverMat=null;s.plateThickness='';s.rebarIdent=null;s.rebarDia='';s.k1b=null}if(v!=='lainnya')s.a2Other='';s.a4Other='';s.b=s.b1=s.b2=s.h=s.d=s.r='';s.a4=null;s.wallThickness='';s.wallRebarIdent=null;s.wallRebarDia=''}
+if(f==='a4'){if(v!=='lainnya')s.a4Other='';s.wallThickness='';s.wallRebarIdent=null;s.wallRebarDia=''}
+if(f==='wallRebarIdent'){s.wallRebarIdent=v==='true';if(s.wallRebarIdent!==true)s.wallRebarDia='';return R()}
+if(f==='tt'&&v!=='lainnya')s.tt_desc='';
+if(f==='k1'){s.k2=null;s.k5=null;}
+if(f==='k1b'){if(s.k1==='baik_berfungsi'&&s.k1b==='baik'){s.k2=null;s.k5=null}return R()}
+if(f==='k2')s.k5=null;
+R()}
+function setv(f,v){S[cur][f]=v;R()}
+function clearConditions(s){s.k1=null;s.k1b=null;s.k2=null;s.k5=null}
+function normalizeSide(s){
+ if(s.ada!==true){const ada=s.ada,pbKnow=ada==='perbaikan'?s.pbKnow:null,pbDesc=ada==='perbaikan'?(s.pbDesc||''):'';Object.assign(s,init(),{ada,pbKnow,pbDesc});return}
+ if(s.a1!=='uditch'){s.udObs=null;s.udCover=null;s.udClosedObs=null;s.udType=null;s.udLipThickness='';s.udCoverThickness='';s.udChannelRebarObs=null;s.udChannelRebarDia='';s.udCoverRebarObs=null;s.udCoverRebarDia=''}
+ if(s.a1!=='tertutup'){s.ident=null;s.tt=null;s.tt_desc='';s.coverMat=null;s.plateThickness='';s.rebarIdent=null;s.rebarDia=''}else if(s.ident!==true){s.a2=null;s.a2Other='';s.tt=null;s.tt_desc='';s.coverMat=null;s.plateThickness='';s.rebarIdent=null;s.rebarDia='';s.b=s.b1=s.b2=s.h=s.d=s.r=''}
+ if(s.a1==='lainnya'){s.a2=null;s.a2Other='';s.a4=null;s.a4Other='';s.b=s.b1=s.b2=s.h=s.d=s.r='';s.wallThickness='';s.wallRebarIdent=null;s.wallRebarDia=''}
+ if(s.a1==='tanah_alamiah'){s.a2=null;s.a2Other='';s.a4=null;s.a4Other='';s.b=s.b1=s.b2=s.h=s.d=s.r='';s.wallThickness='';s.wallRebarIdent=null;s.wallRebarDia='';s.k1=null;s.k1b=null}
+ if(s.a1==='terbuka'||(s.a1==='tertutup'&&s.ident===true)){const opts=O.a2[s.a1]||[];if(s.a2&&!opts.some(x=>x[0]===s.a2)){s.a2=null;s.a2Other=''}}
+ if(s.a2==='lingkaran'){s.b=s.b1=s.b2=s.h=s.r=''}else if(s.a2==='setengah_lingkaran'){s.b1=s.b2=s.h=s.d=''}else if(s.a2==='trapesium'){s.b=s.d=s.r=''}else if(s.a2){s.b1=s.b2=s.d=s.r=''}
+ if(s.a2!=='lainnya')s.a2Other='';
+ if(!['pasangan_batu','pasangan_bata','beton','beton_bertulang'].includes(s.a4)){s.wallThickness='';s.wallRebarIdent=null;s.wallRebarDia=''}
+ if(s.a4!=='beton_bertulang'){s.wallRebarIdent=null;s.wallRebarDia=''}
+ if(s.a1!=='tertutup'||s.ident!==true||s.a2==='lingkaran'){s.tt=null;s.tt_desc='';s.coverMat=null;s.plateThickness='';s.rebarIdent=null;s.rebarDia=''}
+ if(s.tt!=='lainnya')s.tt_desc='';
+ if(s.coverMat!=='beton_bertulang'){s.rebarIdent=null;s.rebarDia=''}
+ if(s.rebarIdent!==true)s.rebarDia='';
+ if(s.a1==='uditch'&&s.udObs!==true)clearConditions(s);
+ if(s.a1==='uditch'&&s.udCover==='tertutup'&&s.udClosedObs===false)clearConditions(s);
+ if(absMode(s))clearConditions(s);
+}
+function normalizeAll(){Object.values(S).forEach(normalizeSide)}
+function sideStatus(x){const s=S[x];if(s.ada===null)return{txt:'BELUM DIPILIH',cls:''};return done(s)?{txt:'✓ LENGKAP',cls:'done'}:{txt:'BELUM LENGKAP',cls:''}}
+
+/* ===== Kartu form (tanpa judul h2 sesuai permintaan) ===== */
+function s0Card(s){return `<div class="card"><div class="ch"><button class="chip${s.ada===true?' on':''}" onclick="pick('ada','true')">ADA SALURAN</button><button class="chip${s.ada===false?' on':''}" onclick="pick('ada','false')">TIDAK ADA SALURAN</button><span style="flex-basis:100%;height:0"></span><button class="chip${s.ada==='perbaikan'?' on':''}" onclick="pick('ada','perbaikan')">DALAM TAHAP PENGERJAAN/PERBAIKAN</button></div></div>`}
+function rencanaCard(s){let h=`<div class="card"><div class="q">Apakah kamu mengetahui jenis saluran yang akan dibangun?, jenis penampangnya?, dan jenis konstruksinya?</div><div class="ch"><button class="chip${s.pbKnow===true?' on':''}" onclick="pick('pbKnow','true')">Mengetahui</button><button class="chip${s.pbKnow===false?' on':''}" onclick="pick('pbKnow','false')">Tidak mengetahui</button></div>`;
+ if(s.pbKnow===true)h+=otherBox('pbDesc','Keterangan jenis saluran, jenis penampang, dan jenis konstruksi yang akan dibangun','Tuliskan jenis saluran, jenis penampang, dan jenis konstruksi yang akan dibangun');
+ return h+'</div>'}
+function s2Card(s){let h='';
+ h+=`<div class="card">${noK1(s)?'':`<div class="q">K1.a · Kondisi struktur saluran</div>${chips('k1',O.k1)}`}`;
+ const ketK1={baik_berfungsi:'Struktur saluran dalam keadaan baik, serta ada air mengalir, dan kondisi endapan lumpur/sampah (<10%).',baik_tidak_berfungsi:'Struktur saluran dalam keadaan baik, dan kondisi endapan lumpur/sampah (>10%).',ringan:'Terdapat kerusakan struktur saluran (pada dinding dan/atau dasar) dengan estimasi tingkat kerusakan kurang lebih 25%.',sedang:'Terdapat kerusakan struktur saluran (pada dinding dan/atau dasar) dengan estimasi tingkat kerusakan antara 25% hingga 50%.',berat:'Terdapat kerusakan struktur saluran (pada dinding dan/atau dasar) dengan estimasi tingkat kerusakan antara 50% hingga 100%.'};
+ if(s.k1&&ketK1[s.k1]&&!noK1(s))h+=`<div class="nt">${ketK1[s.k1]}</div>`;
+ if(hasCover(s)){
+  h+=`<div class="q">K1.b · Kondisi struktur tutup saluran</div>${chips('k1b',O.k1b)}`;
+  const ketK1b={baik:'Struktur saluran dalam keadaan baik.',ringan:'Terdapat kerusakan struktur tutup saluran dengan estimasi tingkat kerusakan kurang lebih 25%.',sedang:'Terdapat kerusakan struktur tutup saluran dengan estimasi tingkat kerusakan antara 25% hingga 50%.',berat:'Terdapat kerusakan struktur tutup saluran dengan estimasi tingkat kerusakan antara 50% hingga 100%.'};
+  if(s.k1b&&ketK1b[s.k1b])h+=`<div class="nt">${ketK1b[s.k1b]}</div>`;
+ }
+ if(noK1(s)||(s.k1&&s.k1!=='baik_berfungsi')||(hasCover(s)&&s.k1b&&s.k1b!=='baik')){
+  h+=`<div class="q">K2 · Kondisi air di dalam saluran</div>${chips('k2',O.k2)}<div class="q">K3 · Penyumbatan dan Sedimentasi saluran</div>${chips('k5',O.k5)}${s.k5?`<div class="nt">${{tipis:'Lebih dari 10% hingga 30% volume penampang saluran berisi lumpur/sampah',sedang:'Lebih dari 30% hingga 50% volume penampang saluran berisi lumpur/sampah',tebal:'Lebih dari 50% hingga 100% volume penampang saluran berisi lumpur/sampah'}[s.k5]||''}</div>`:''}`;
+ }
+ h+='</div>';
+ return h}
+function s1Card(s){let h=`<div class="card"><div class="q">Jenis saluran</div>${chips('a1',O.a1)}`;
+ if(s.a1==='uditch'){
+  h+=`<div class="nt">Catatan: Konstruksi saluran U-ditch adalah konstruksi beton bertulang.</div>`;
+  h+=`<div class="q">Apakah U-ditch dapat diamati?</div><div class="ch"><button class="chip${s.udObs===true?' on':''}" onclick="pick('udObs','true')">Dapat diamati</button><button class="chip${s.udObs===false?' on':''}" onclick="pick('udObs','false')">Tidak dapat diamati</button></div>`;
+  if(s.udObs===true){
+   h+=`<div class="q">Kondisi bagian atas saluran</div><div class="ch"><button class="chip${s.udCover==='terbuka'?' on':''}" onclick="pick('udCover','terbuka')">Terbuka</button><button class="chip${s.udCover==='tertutup'?' on':''}" onclick="pick('udCover','tertutup')">Tertutup</button></div>`;
+   if(s.udCover==='tertutup'){h+=`<div class="q">Apakah U-ditch tertutup dapat diamati?</div><div class="ch"><button class="chip${s.udClosedObs===true?' on':''}" onclick="pick('udClosedObs','true')">Dapat diamati</button><button class="chip${s.udClosedObs===false?' on':''}" onclick="pick('udClosedObs','false')">Tidak dapat diamati</button></div>`}
+   if(s.udCover==='terbuka'||(s.udCover==='tertutup'&&s.udClosedObs===true)){
+    h+=`<div class="q">Jenis konstruksi U-ditch</div><div class="ch"><button class="chip${s.udType==='pracetak'?' on':''}" onclick="pick('udType','pracetak')">U-ditch pracetak</button><button class="chip${s.udType==='cor_ditempat'?' on':''}" onclick="pick('udType','cor_ditempat')">U-ditch cor ditempat</button><button class="chip${s.udType==='tidak_diketahui'?' on':''}" onclick="pick('udType','tidak_diketahui')">Tidak diketahui</button></div>`;
+    if(s.udType){
+     h+=`<div class="q">Dimensi U-ditch (mm)</div><div class="in"><label>Lebar b<input type="number" min="1" value="${s.b}" class="${manualClass(s.b,true)} dimension-field" oninput="this.classList.remove('manual-filled','manual-empty','manual-range-warning','manual-invalid');this.classList.add(manualClass(this.value,true))" onchange="setv('b',this.value)"></label><label>Tinggi h<input type="number" min="1" value="${s.h}" class="${manualClass(s.h,true)} dimension-field" oninput="this.classList.remove('manual-filled','manual-empty','manual-range-warning','manual-invalid');this.classList.add(manualClass(this.value,true))" onchange="setv('h',this.value)"></label></div><div class="q">Tebal bibir saluran (mm)</div><div class="in"><label><input type="number" min="1" value="${s.udLipThickness}" onchange="setv('udLipThickness',this.value)"></label></div>`;
+     if(s.udCover==='tertutup')h+=`<div class="q">Tebal tutup plat beton (mm)</div><div class="in"><label><input type="number" min="1" value="${s.udCoverThickness}" onchange="setv('udCoverThickness',this.value)"></label></div>`;
+     h+=`<div class="q">Apakah tulangan saluran dapat diamati?</div><div class="ch"><button class="chip${s.udChannelRebarObs===true?' on':''}" onclick="pick('udChannelRebarObs','true')">Dapat diamati</button><button class="chip${s.udChannelRebarObs===false?' on':''}" onclick="pick('udChannelRebarObs','false')">Tidak dapat diamati</button></div>`;
+     if(s.udChannelRebarObs===true)h+=`<div class="q">Diameter tulangan saluran (mm)</div><div class="in"><label><input type="number" min="1" value="${s.udChannelRebarDia}" onchange="setv('udChannelRebarDia',this.value)"></label></div>`;
+     if(s.udCover==='tertutup'){h+=`<div class="q">Apakah tulangan tutup dapat diamati?</div><div class="ch"><button class="chip${s.udCoverRebarObs===true?' on':''}" onclick="pick('udCoverRebarObs','true')">Dapat diamati</button><button class="chip${s.udCoverRebarObs===false?' on':''}" onclick="pick('udCoverRebarObs','false')">Tidak dapat diamati</button></div>`;if(s.udCoverRebarObs===true)h+=`<div class="q">Diameter tulangan tutup (mm)</div><div class="in"><label><input type="number" min="1" value="${s.udCoverRebarDia}" onchange="setv('udCoverRebarDia',this.value)"></label></div>`}
+    }
+   }
+  }
+  return h+'</div>';
+ }
+ if(s.a1==='tertutup')h+=`<div class="q">Apakah dapat diamati?</div><div class="ch"><button class="chip${s.ident===true?' on':''}" onclick="pick('ident','true')">Dapat diamati</button><button class="chip${s.ident===false?' on':''}" onclick="pick('ident','false')">Tidak dapat diamati</button></div>`;
+ if(s.a1&&s.a1!=='lainnya'&&s.a1!=='tanah_alamiah'&&(s.a1!=='tertutup'||s.ident===true))h+=`<div class="q">Jenis penampang</div>${chips('a2',O.a2[s.a1])}`;
+ if(s.a1==='lainnya'){h+=otherBox('a1Other','Keterangan jenis saluran lainnya','Tuliskan jenis saluran')}
+ else if(s.a1==='tanah_alamiah'){/* kosong */}
+ else if((s.a1==='terbuka'||s.a1==='tertutup')&&s.a2==='lainnya'){h+=otherBox('a2Other','Keterangan jenis penampang lainnya','Tuliskan jenis penampang')}
+ else{
+  if(s.a2&&(s.a1!=='tertutup'||s.ident===true)){
+   h+=`<div class="q">Dimensi (mm)</div><div class="in">`+(s.a2==='lingkaran'?`<label>Diameter d<input type="number" min="0" value="${s.d}" class="${manualClass(s.d,true)} dimension-field" oninput="this.classList.remove('manual-filled','manual-empty','manual-range-warning','manual-invalid');this.classList.add(manualClass(this.value,true))" onchange="setv('d',this.value)"></label>`:s.a2==='setengah_lingkaran'?`<label>Lebar b<input type="number" min="0" value="${s.b}" class="${manualClass(s.b,true)} dimension-field" oninput="this.classList.remove('manual-filled','manual-empty','manual-range-warning','manual-invalid');this.classList.add(manualClass(this.value,true))" onchange="S[cur].b=this.value;S[cur].r=this.value!==''&&+this.value>0?String(+this.value/2):'';R()"></label><div class="s" style="flex:1 1 100%;margin:4px 0 0">Jari-jari r = ½ × Lebar b${s.b!==''&&+s.b>0?' = <b>'+String(+s.b/2)+' mm</b>':''} — dihitung otomatis.</div>`:s.a2==='trapesium'?`<label>Lebar bawah b1<input type="number" min="0" value="${s.b1}" class="${manualClass(s.b1,true)} dimension-field" oninput="this.classList.remove('manual-filled','manual-empty','manual-range-warning','manual-invalid');this.classList.add(manualClass(this.value,true))" onchange="setv('b1',this.value)"></label><label>Lebar atas b2<input type="number" min="0" value="${s.b2}" class="${manualClass(s.b2,true)} dimension-field" oninput="this.classList.remove('manual-filled','manual-empty','manual-range-warning','manual-invalid');this.classList.add(manualClass(this.value,true))" onchange="setv('b2',this.value)"></label><label>Tinggi h<input type="number" min="0" value="${s.h}" class="${manualClass(s.h,true)} dimension-field" oninput="this.classList.remove('manual-filled','manual-empty','manual-range-warning','manual-invalid');this.classList.add(manualClass(this.value,true))" onchange="setv('h',this.value)"></label>`:`<label>Lebar b<input type="number" min="0" value="${s.b}" class="${manualClass(s.b,true)} dimension-field" oninput="this.classList.remove('manual-filled','manual-empty','manual-range-warning','manual-invalid');this.classList.add(manualClass(this.value,true))" onchange="setv('b',this.value)"></label><label>Tinggi h<input type="number" min="0" value="${s.h}" class="${manualClass(s.h,true)} dimension-field" oninput="this.classList.remove('manual-filled','manual-empty','manual-range-warning','manual-invalid');this.classList.add(manualClass(this.value,true))" onchange="setv('h',this.value)"></label>`)+`</div>`;
+   const vals=s.a2==='lingkaran'?[s.d]:s.a2==='setengah_lingkaran'?[s.b]:s.a2==='trapesium'?[s.b1,s.b2,s.h]:[s.b,s.h];
+   if(vals.some(v=>v!==''&&(+v<100||+v>5000)))h+='<div class="wr">Peringatan: dimensi di luar rentang wajar (100–5000 mm).</div>';
+   if(s.a2==='trapesium'&&+s.b1>0&&+s.b2>0&&+s.b2<=+s.b1)h+='<div class="wr">Lebar atas (b2) harus lebih besar dari lebar bawah (b1).</div>';
+  }
+  if(s.a1==='tertutup'&&s.ident===true&&s.a2!=='lingkaran'){
+   h+=`<div class="q">Jenis tutup</div>${chips('tt',O.tt)}`;
+   if(s.tt==='lainnya')h+=otherBox('tt_desc','','Tuliskan jenis tutup');
+   if(['plat_beton'].includes(s.tt)){
+    h+=`<div class="q">Jenis material plat beton</div>${chips('coverMat',[['beton','Beton'],['beton_bertulang','Beton bertulang']])}`;
+    if(s.coverMat)h+=`<div class="q">Tebal plat beton (mm)</div><div class="in"><label><input type="number" min="1" value="${s.plateThickness}" onchange="setv('plateThickness',this.value)"></label></div>`;
+    if(s.coverMat==='beton_bertulang'){h+=`<div class="q">Diameter tulangan</div><div class="ch"><button class="chip${s.rebarIdent===true?' on':''}" onclick="pick('rebarIdent','true')">Dapat diamati</button><button class="chip${s.rebarIdent===false?' on':''}" onclick="pick('rebarIdent','false')">Tidak dapat diamati</button></div>`;if(s.rebarIdent===true)h+=`<div class="q">Diameter tulangan (mm)</div><div class="in"><label><input type="number" min="1" value="${s.rebarDia}" onchange="setv('rebarDia',this.value)"></label></div>`}
+   }
+  }
+  if(s.a1!=='tertutup'||s.ident===true){
+   h+=`<div class="q">Jenis konstruksi saluran</div>${chips('a4',s.a2==='lingkaran'?O.a4.filter(x=>['beton','beton_bertulang'].includes(x[0])):s.a1==='terbuka'?O.a4.concat([['lainnya','Lainnya']]):O.a4)}`;
+   if(s.a1==='terbuka'&&s.a4==='lainnya')h+=otherBox('a4Other','Keterangan jenis konstruksi lainnya','Tuliskan jenis konstruksi');
+   if(['pasangan_batu','pasangan_bata','beton','beton_bertulang'].includes(s.a4))h+=`<div class="q">Tebal bibir saluran (mm)</div><div class="in"><label><input type="number" min="1" value="${s.wallThickness}" onchange="setv('wallThickness',this.value)"></label></div>`;
+   if(s.a4==='beton_bertulang'){h+=`<div class="q">Diameter tulangan saluran</div><div class="ch"><button class="chip${s.wallRebarIdent===true?' on':''}" onclick="pick('wallRebarIdent','true')">Dapat diamati</button><button class="chip${s.wallRebarIdent===false?' on':''}" onclick="pick('wallRebarIdent','false')">Tidak dapat diamati</button></div>`;if(s.wallRebarIdent===true)h+=`<div class="q">Diameter tulangan (mm)</div><div class="in"><label><input type="number" min="1" value="${s.wallRebarDia}" onchange="setv('wallRebarDia',this.value)"></label></div>`}
+  }
+ }
+ return h+'</div>';
+}
+
+/* ===== RENDER ===== */
+const SLIDE_META={s0:'S0 · KEBERADAAN SALURAN',s1:'S1 · GEOMETRI',s2:'S2 · KONDISI'};
+function s2Needed(s){if(absMode(s))return false;if(s.a1==='uditch')return s.udObs===true;return s.a1!=='tertutup'||s.ident===true}
+
+function updateProgress(){
+ const fill=document.getElementById('progressFill');
+ const dots=document.getElementById('dots');
+ const prev=document.getElementById('prevBtn'),next=document.getElementById('nextBtn');
+ const back=document.getElementById('topBack');
+ let pct=0,dotsHTML='';
+ if(page==='cover'){pct=6;dotsHTML='<button class="d on" onclick="gotoPage(\'cover\')" aria-label="Cover"></button><button class="d" onclick="openHome()" aria-label="Pemilihan sisi"></button><button class="d" onclick="openSide(\'kiri\')" aria-label="S0"></button><button class="d" onclick="openSide(\'kiri\')" aria-label="S1"></button><button class="d" onclick="openSide(\'kiri\')" aria-label="S2"></button>';prev.disabled=true;next.querySelector('.t').textContent='MULAI';back.hidden=true}
+ else if(page==='home'){pct=18;dotsHTML='<button class="d" onclick="gotoPage(\'cover\')" aria-label="Cover"></button><button class="d on" onclick="openHome()" aria-label="Pemilihan sisi"></button><button class="d" onclick="openSide(\'kiri\')" aria-label="S0"></button><button class="d" onclick="openSide(\'kiri\')" aria-label="S1"></button><button class="d" onclick="openSide(\'kiri\')" aria-label="S2"></button>';prev.disabled=false;prev.querySelector('.t').textContent='COVER';next.querySelector('.t').textContent='MULAI SURVEI';back.hidden=true}
+ else{
+  const map={s0:34,s1:58,s2:82};pct=map[page]||50;
+  dotsHTML=['s0','s1','s2'].map(k=>`<button class="d${k===page?' on':''}" onclick="gotoPage('${k}')" aria-label="${SLIDE_META[k]}"></button>`).join('');
+  prev.disabled=false;prev.querySelector('.t').textContent=page==='s0'?'PEMILIHAN SISI':'SEBELUMNYA';
+  next.querySelector('.t').textContent=page==='s2'?'SELESAI':'BERIKUTNYA';
+  back.hidden=false;
+ }
+ fill.style.width=pct+'%';dots.innerHTML=dotsHTML;
+}
+function render(){
+ document.getElementById('stage').innerHTML=renderStage();
+ refreshManualStyles();
+ updateProgress();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderStage(){
+ if(page==='cover')return renderCover();
+ if(page==='home')return renderHome();
+ return renderSlide();
+}
+function renderCover(){
+ return `<section class="slide active"><div class="glass cover">
+  <span class="eyebrow">Form Survei Saluran · Presentasi</span>
+  <h1>Inventarisasi<br>Saluran Drainase</h1>
+  <p class="lead">Berdasarkan pada<br><b>1. Sisi Kiri/Kanan Jalan</b><br><b>2. Di Luar Sisi Kiri/Kanan Jalan</b><br>untuk mendapatkan data geometri serta kondisi saluran drainase.</p>
+  <button class="cover-arrow" onclick="openHome()"><span class="icon">↓</span> MULAI PRESENTASI</button>
+  <div class="foot">Alur S0 → S1 → S2 · per sisi</div>
+ </div></section>`;
+}
+function renderHome(){
+ const cards=SIDE_META.map(([x,label],i)=>{
+  const st=sideStatus(x);
+  return `<button class="side-card${st.cls==='done'?' done':''}" onclick="openSide('${x}')">
+    <span class="num">0${i+1}</span>
+    <span class="name">${label}</span>
+    <span class="badge">${st.txt}</span>
+  </button>`;
+ }).join('');
+ return `<section class="slide active"><div class="glass home">
+  <div class="head">
+   <div class="kicker">Lembar 1 · Penentuan Posisi</div>
+   <h2>Pilih posisi saluran yang akan disurvei</h2>
+   <p class="sub">Penentuan sisi kiri/kanan mengikuti arah tracking surveyor, dari titik awal menuju titik akhir. Untuk saluran di median, melintang jalan, atau kawasan yang tidak mengikuti tepi jalan, gunakan opsi <b style="color:#bdf3ff">Luar Sisi</b>.</p>
+  </div>
+  <div class="side-grid">${cards}</div>
+ </div></section>`;
+}
+function renderSlide(){
+ const label=(SIDE_META.find(([x])=>x===cur)||[])[1]||'';
+ const s=S[cur];
+ const idx=['s0','s1','s2'].indexOf(page);
+ let body='';
+ if(page==='s0'){body=s0Card(s);if(s.ada==='perbaikan')body+=rencanaCard(s)}
+ if(page==='s1'&&s.ada===true){body=s1Card(s)}
+ if(page==='s2'){body=s2Card(s)}
+ if(!body)body=`<div class="s" style="text-align:center;padding:40px 0">Belum ada konten untuk slide ini.</div>`;
+ return `<section class="slide active"><div class="glass">
+  <div class="slide-top">
+   <div class="crumbs">${label} · SLIDE ${idx+1}/3</div>
+   <div class="stage-chip">${SLIDE_META[page]}</div>
+  </div>
+  ${body}
+ </div></section>`;
+}
+
+/* ===== Navigasi ===== */
+function openSide(x){cur=x;page='s0';R()}
+function openHome(){page='home';R()}
+function backHome(){page='home';R()}
+function gotoPage(p){
+ if(p==='cover'){page='cover'}
+ else if(p==='home'){page='home'}
+ else{page=p}
+ R();
+}
+function nextSlide(){
+ if(page==='cover')return openHome();
+ if(page==='home')return openSide('kiri');
+ const s=S[cur];
+ if(page==='s0'){
+  if(s.ada===null)return;
+  if(s.ada===true)return gotoPage('s1');
+  return gotoPage('home');
+ }
+ if(page==='s1'){
+  if(s2Needed(s))return gotoPage('s2');
+  return gotoPage('home');
+ }
+ if(page==='s2')return gotoPage('home');
+}
+function prevSlide(){
+ if(page==='cover')return;
+ if(page==='home')return gotoPage('cover');
+ if(page==='s0')return gotoPage('home');
+ if(page==='s1')return gotoPage('s0');
+ if(page==='s2')return gotoPage('s1');
+}
+function R(){normalizeAll();render()}
+
+/* Keyboard & swipe */
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'){e.preventDefault();nextSlide()}
+ else if(e.key==='ArrowLeft'){e.preventDefault();prevSlide()}
+ else if(e.key==='Escape'){gotoPage('home')}
+});
+let tX=0,tY=0;
+document.addEventListener('touchstart',e=>{tX=e.touches[0].clientX;tY=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{
+ const dx=e.changedTouches[0].clientX-tX,dy=e.changedTouches[0].clientY-tY;
+ if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.6){dx<0?nextSlide():prevSlide()}
+},{passive:true});
+
+render();
+</script>
+</body></html>
